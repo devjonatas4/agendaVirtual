@@ -46,69 +46,71 @@ function LinkPage() {
   ].filter((s) => s.href);
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-night text-night-foreground">
+    <main className="relative min-h-[100dvh] overflow-hidden bg-night text-night-foreground">
+      {/* Foto enquadrada no topo para deixar o rosto e o punho erguido 100% livres */}
       <img
         src={agendajs}
-        alt=""
-        className="absolute inset-0 h-full w-full object-cover object-center opacity-90"
+        alt={name}
+        className="absolute inset-0 h-[72vh] w-full object-cover object-[center_18%] sm:h-full sm:object-top"
       />
-      <div className="absolute inset-0 bg-stage" />
+      {/* Degradê suave apenas da cintura para baixo para destacar o texto sem escurecer o rosto */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-night/65 to-night" />
 
-      <div className="relative mx-auto flex min-h-screen max-w-md flex-col items-center px-6 pb-10 pt-[38vh] text-center">
-        <p className="animate-rise text-xs font-semibold uppercase tracking-[0.35em] text-gold">
+      <div className="relative mx-auto flex min-h-[100dvh] max-w-md flex-col justify-end px-6 pb-8 pt-[48vh] text-center sm:pt-[44vh]">
+        <p className="animate-rise text-xs font-bold uppercase tracking-[0.32em] text-gold drop-shadow">
           {tagline}
         </p>
         <h1
-          className="animate-rise mt-3 text-6xl font-semibold leading-none"
+          className="animate-rise mt-2 text-4xl font-bold leading-tight tracking-tight sm:text-6xl"
           style={{ animationDelay: "80ms" }}
         >
           {name}
         </h1>
         <div
-          className="animate-rise mx-auto mt-5 h-px w-24 bg-gold-gradient"
+          className="animate-rise mx-auto mt-4 h-px w-24 bg-gold-gradient"
           style={{ animationDelay: "140ms" }}
         />
         <p
-          className="animate-rise mt-5 max-w-xs text-sm leading-relaxed text-night-foreground/80"
+          className="animate-rise mx-auto mt-4 max-w-xs text-base leading-relaxed text-night-foreground/90"
           style={{ animationDelay: "200ms" }}
         >
           Para agendar conosco entre em contato e nos acompanhe em nossas plataformas digitais
         </p>
 
         <div
-          className="animate-rise mt-8 flex w-full flex-col gap-3"
+          className="animate-rise mt-6 flex w-full flex-col gap-3"
           style={{ animationDelay: "280ms" }}
         >
           {profile?.whatsapp ? (
-            <Button asChild variant="whatsapp" size="xl" className="w-full">
+            <Button asChild variant="whatsapp" size="xl" className="h-14 w-full text-base font-semibold shadow-lg">
               <a href={whatsappLink(profile.whatsapp, message)} target="_blank" rel="noreferrer">
-                <MessageCircle />
+                <MessageCircle className="size-5" />
                 Agendar pelo WhatsApp
               </a>
             </Button>
           ) : (
-            <Button variant="whatsapp" size="xl" className="w-full" disabled>
-              <MessageCircle />
+            <Button variant="whatsapp" size="xl" className="h-14 w-full text-base font-semibold" disabled>
+              <MessageCircle className="size-5" />
               WhatsApp em breve
             </Button>
           )}
 
           {socials.map(({ href, label, icon: Icon }) => (
-            <Button key={label} asChild variant="stage" size="xl" className="w-full">
+            <Button key={label} asChild variant="stage" size="xl" className="h-13 w-full text-base">
               <a href={href} target="_blank" rel="noreferrer">
-                <Icon />
+                <Icon className="size-5" />
                 {label}
               </a>
             </Button>
           ))}
         </div>
 
-        <div className="mt-auto pt-12">
+        <div className="pt-8">
           <Link
             to="/agenda"
-            className="inline-flex items-center gap-1.5 text-xs text-night-foreground/50 transition-colors hover:text-gold"
+            className="inline-flex items-center gap-1.5 text-sm text-night-foreground/60 transition-colors hover:text-gold"
           >
-            <Lock className="size-3" />
+            <Lock className="size-3.5" />
             Área da equipe
           </Link>
         </div>
