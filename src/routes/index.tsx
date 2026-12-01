@@ -46,32 +46,35 @@ function LinkPage() {
   ].filter((s) => s.href);
 
   return (
-    <main className="relative min-h-[100dvh] overflow-hidden bg-night text-night-foreground">
-      {/* Foto enquadrada no topo para deixar o rosto e o punho erguido 100% livres */}
-      <img
-        src={agendajs}
-        alt={name}
-        className="absolute inset-0 h-[72vh] w-full object-cover object-[center_18%] sm:h-full sm:object-top"
-      />
-      {/* Degradê suave apenas da cintura para baixo para destacar o texto sem escurecer o rosto */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-night/65 to-night" />
+    <main className="relative min-h-[100dvh] overflow-hidden bg-night text-night-foreground md:grid md:grid-cols-2">
+      {/* Foto: fundo no mobile; coluna esquerda inteira e limpa no desktop */}
+      <div className="absolute inset-0 md:relative md:h-[100dvh]">
+        <img
+          src={agendajs}
+          alt={name}
+          className="h-[72vh] w-full object-cover object-[center_18%] md:h-full md:object-[center_20%]"
+        />
+        {/* Degradê no mobile para leitura; degradê lateral sutil no desktop */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-night/65 to-night md:bg-gradient-to-r md:from-transparent md:via-transparent md:to-night" />
+      </div>
 
-      <div className="relative mx-auto flex min-h-[100dvh] max-w-md flex-col justify-end px-6 pb-8 pt-[48vh] text-center sm:pt-[44vh]">
+      {/* Conteúdo: base da tela no mobile; coluna direita centralizada no desktop */}
+      <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-md flex-col justify-end px-6 pb-8 pt-[48vh] text-center md:justify-center md:px-12 md:py-12 md:text-left">
         <p className="animate-rise text-xs font-bold uppercase tracking-[0.32em] text-gold drop-shadow">
           {tagline}
         </p>
         <h1
-          className="animate-rise mt-2 text-4xl font-bold leading-tight tracking-tight sm:text-6xl"
+          className="animate-rise mt-2 text-4xl font-bold leading-tight tracking-tight md:text-6xl"
           style={{ animationDelay: "80ms" }}
         >
           {name}
         </h1>
         <div
-          className="animate-rise mx-auto mt-4 h-px w-24 bg-gold-gradient"
+          className="animate-rise mx-auto mt-4 h-px w-24 bg-gold-gradient md:mx-0"
           style={{ animationDelay: "140ms" }}
         />
         <p
-          className="animate-rise mx-auto mt-4 max-w-xs text-base leading-relaxed text-night-foreground/90"
+          className="animate-rise mx-auto mt-4 max-w-xs text-base leading-relaxed text-night-foreground/90 md:mx-0 md:max-w-sm"
           style={{ animationDelay: "200ms" }}
         >
           Para agendar conosco entre em contato e nos acompanhe em nossas plataformas digitais

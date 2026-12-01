@@ -74,7 +74,7 @@ function AgendaPage() {
   ).length;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main className="pt-safe pb-safe mx-auto max-w-6xl px-4">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gold">
@@ -87,10 +87,11 @@ function AgendaPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <Button
             variant="outline"
             size="lg"
+            className="min-h-11 flex-1 sm:flex-initial"
             onClick={async () => {
               try {
                 const ok = await subscribeDeviceToPush();
@@ -106,7 +107,11 @@ function AgendaPage() {
           </Button>
 
           {access.isAdmin && (
-            <Button size="lg" onClick={() => setForm({ open: true, event: null, date: selectedDate })}>
+            <Button
+              size="lg"
+              className="min-h-11 flex-1 sm:flex-initial"
+              onClick={() => setForm({ open: true, event: null, date: selectedDate })}
+            >
               <Plus />
               Nova agenda
             </Button>
