@@ -1,5 +1,17 @@
 import { useState } from "react";
-import { BadgeCheck, Church, Clock, LoaderCircle, MapPin, MessageCircle, Pencil, Send, Trash2, Wallet } from "lucide-react";
+import {
+  BadgeCheck,
+  CalendarPlus,
+  Church,
+  Clock,
+  LoaderCircle,
+  MapPin,
+  MessageCircle,
+  Pencil,
+  Send,
+  Trash2,
+  Wallet,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -24,6 +36,53 @@ interface Props {
   onClose: () => void;
   onEdit: (ev: AgendaEvent) => void;
   onChanged: () => void;
+}
+
+function downloadEventIcs(ev: AgendaEvent, artistName: string) {
+  const dateCompact = ev.event_date.replace(/-/g, "");
+  const startRaw = (ev.start_time || "19:00").slice(0, 5).replace(":", "");
+  const startHour = Number((ev.start_time || "19:00").slice(0, 2));
+  const endHour = String((startHour + 2) % 24).padStart(2, "0");
+  const endMin = (ev.start_time || "19:00").slice(3, 5);
+
+  const dtStart = `${dateCompact}T${startRaw}00`;
+  const dtEnd = `${dateCompact}T${endHour}${endMin}00`;
+  const summary = `${artistName} — ${ev.congregation || ev.title || "Agenda"}`;
+  const location = [ev.address, ev.city].filter(Boolean).join(" - ");
+  const description = [
+    ev.soundcheck_time ? `Passagem de som: ${formatTime(ev.soundcheck_time)}` : "",
+    ev.band_notes ? `Recado para a banda: ${ev.band_notes}` : "",
+  ]
+    .filter(Boolean)
+    .join("\\n");
+
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Jessica Norma//Agenda Virtual//PT-BR",
+    "BEGIN:VEVENT",
+    `UID:${ev.id}@agenda-virtual`,
+    `DTSTAMP:${dateCompact}T120000Z`,
+    `DTSTART:${dtStart}`,
+    `DTEND:${dtEnd}`,
+    `SUMMARY:${summary}`,
+    location ? `LOCATION:${location}` : "",
+    description ? `DESCRIPTION:${description}` : "",
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ]
+    .filter(Boolean)
+    .join("\r\n");
+
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `agenda-${ev.event_date}.ics`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }
 
 export function EventDetailDialog({ event, isAdmin, artistName, onClose, onEdit, onChanged }: Props) {
@@ -118,46 +177,61 @@ export function EventDetailDialog({ event, isAdmin, artistName, onClose, onEdit,
               )}
             </div>
 
-            {isAdmin && (
-              <div className="mt-2 grid gap-2">
-                {ev.status !== "confirmado" && ev.status !== "cancelado" && (
-                  <Button variant="gold" size="lg" onClick={handleConfirm} disabled={busy !== null}>
-                    {busy === "confirm" ? <LoaderCircle className="animate-spin" /> : <BadgeCheck />}
-                    Pagamento recebido — confirmar agenda
-                  </Button>
-                )}
-                {ev.status === "confirmado" && (
-                  <>
-                    <Button asChild variant="whatsapp" size="lg" disabled={!p?.contractor_phone}>
-                      <a
-                        href={whatsappLink(p?.contractor_phone, contractorConfirmationMessage(ev, artistName, p?.contractor_name))}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        <MessageCircle />
-                        Enviar confirmação ao contratante
-                      </a>
+            <div className="mt-2 grid gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={() => {
+                  downloadEventIcs(ev, artistName);
+                  toast.success("Arquivo do calendário baixado!");
+                }}
+              >
+                <CalendarPlus />
+                Adicionar ao calendário
+              </Button>
+
+              {isAdmin && (
+                <>
+                  {ev.status !== "confirmado" && ev.status !== "cancelado" && (
+                    <Button variant="gold" size="lg" onClick={handleConfirm} disabled={busy !== null}>
+                      {busy === "confirm" ? <LoaderCircle className="animate-spin" /> : <BadgeCheck />}
+                      Pagamento recebido — confirmar agenda
                     </Button>
-                    <Button asChild variant="outline" size="lg">
-                      <a href={whatsappLink(null, bandMessage(ev))} target="_blank" rel="noreferrer">
-                        <Send />
-                        Avisar no grupo da banda
-                      </a>
+                  )}
+                  {ev.status === "confirmado" && (
+                    <>
+                      <Button asChild variant="whatsapp" size="lg" disabled={!p?.contractor_phone}>
+                        <a
+                          href={whatsappLink(p?.contractor_phone, contractorConfirmationMessage(ev, artistName, p?.contractor_name))}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <MessageCircle />
+                          Enviar confirmação ao contratante
+                        </a>
+                      </Button>
+                      <Button asChild variant="outline" size="lg">
+                        <a href={whatsappLink(null, bandMessage(ev))} target="_blank" rel="noreferrer">
+                          <Send />
+                          Avisar no grupo da banda
+                        </a>
+                      </Button>
+                    </>
+                  )}
+                  <div className="flex gap-2">
+                    <Button variant="secondary" className="flex-1" onClick={() => onEdit(ev)}>
+                      <Pencil />
+                      Editar
                     </Button>
-                  </>
-                )}
-                <div className="flex gap-2">
-                  <Button variant="secondary" className="flex-1" onClick={() => onEdit(ev)}>
-                    <Pencil />
-                    Editar
-                  </Button>
-                  <Button variant="ghost" className="text-destructive" onClick={handleDelete} disabled={busy !== null}>
-                    <Trash2 />
-                    Excluir
-                  </Button>
-                </div>
-              </div>
-            )}
+                    <Button variant="ghost" className="text-destructive" onClick={handleDelete} disabled={busy !== null}>
+                      <Trash2 />
+                      Excluir
+                    </Button>
+                  </div>
+                </>
+              )}
+            </div>
           </>
         )}
       </DialogContent>
